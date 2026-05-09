@@ -1,0 +1,68 @@
+# -----------------------------------------------------------------------------
+# 应用基本信息与数据源（运行时默认为本地 MySQL，可通过 DB_* 环境变量覆盖）
+# -----------------------------------------------------------------------------
+spring:
+  application:
+    name: transaction-system
+  datasource:
+    # JDBC URL：默认库 txsystem、端口 3306；字符与时区参数避免歧义
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:txsystem}?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC
+    username: ${DB_USER:tx}
+    password: ${DB_PASSWORD:tx}
+    hikari:
+      maximum-pool-size: 10
+  jpa:
+    open-in-view: false
+    # validate：结构由 Flyway 管理，禁止 Hibernate 自动改表
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    # 若数据库已有业务表但无 flyway_schema_history，启用基线避免迁移冲突（本地友好）
+    baseline-on-migrate: true
+    baseline-version: "1"
+
+# -----------------------------------------------------------------------------
+# HTTP 服务端口（SERVER_PORT 可覆盖）
+# -----------------------------------------------------------------------------
+server:
+  port: ${SERVER_PORT:8080}
+
+# -----------------------------------------------------------------------------
+# Actuator：健康检查与 Prometheus 指标暴露（云平台探针常用）
+# -----------------------------------------------------------------------------
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+# -----------------------------------------------------------------------------
+# 业务默认值：新建钱包币种等
+# -----------------------------------------------------------------------------
+app:
+  default-currency: CNY
+
+# -----------------------------------------------------------------------------
+# 日终结算定时任务：Cron（秒 分 时…）与时区；与 SettlementScheduler 绑定
+# -----------------------------------------------------------------------------
+settlement:
+  cron: "0 0 2 * * *"
+  zone: UTC
+
+# -----------------------------------------------------------------------------
+# OpenAPI / Swagger UI 路径
+# -----------------------------------------------------------------------------
+springdoc:
+  api-docs:
+    path: /api/v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html

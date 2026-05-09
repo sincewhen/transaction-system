@@ -1,0 +1,21 @@
+# 集成测试 profile：内存 H2（MySQL 兼容模式），由 Hibernate 建表；禁用 Flyway 与调度。
+spring:
+  task:
+    scheduling:
+      enabled: false
+  datasource:
+    url: jdbc:h2:mem:tx_integration;DB_CLOSE_DELAY=-1;MODE=MySQL;DATABASE_TO_LOWER=TRUE
+    username: sa
+    password: ""
+    driver-class-name: org.h2.Driver
+  flyway:
+    enabled: false
+  jpa:
+    # create-drop：每次测试套件重建 schema
+    hibernate:
+      ddl-auto: create-drop
+    database-platform: org.hibernate.dialect.H2Dialect
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
